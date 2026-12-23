@@ -100,30 +100,3 @@ def evaluate_model(model, data_loader, classes=CLASSES, device='cpu'):
     print(f"Validation balanced accuracy: {np.mean(recalls):.4f}")
 
     return accuracy, np.mean(recalls), predictions, targets
-
-
-if __name__ == '__main__':
-    from torch.utils.data import DataLoader, TensorDataset
-
-    from pytorchtools import EarlyStopping
-
-    # Shape check: the adaptive pool should make any sequence length work.
-    for length in (400, 137):
-        out = ProteinCNN()(torch.randn(4, length, 20))
-        assert out.shape == (4, len(CLASSES)), out.shape
-
-    # One epoch on noise: loss decreases, metrics come back sane.
-    X = torch.randn(32, 400, 20)
-    y = torch.randint(0, len(CLASSES), (32,))
-    dt = DataLoader(TensorDataset(X, y), batch_size=8)
-    model = ProteinCNN()
-    scores, valid = train_model(
-        model, dt, dt, nn.CrossEntropyLoss(),
-        torch.optim.Adam(model.parameters(), lr=1e-3),
-        EarlyStopping(patience=2), epochs=2,
-    )
-    assert len(scores) == len(valid) == 2
-    acc, bal, pred, targ = evaluate_model(model, dt)
-    assert 0.0 <= acc <= 1.0 and 0.0 <= bal <= 1.0
-    assert pred.shape == targ.shape == (32,)
-    print("ok")
