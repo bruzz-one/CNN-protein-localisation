@@ -26,9 +26,7 @@ Conv1d(64→128, k=5) → ReLU → AdaptiveMaxPool1d(8) → Flatten
 Linear(1024→128) → ReLU → Dropout(0.1) → Linear(128→10)
 ```
 
-Adam (lr 1e-3), cross-entropy, batch size 64, early stopping on validation loss
-(patience 25). `AdaptiveMaxPool1d` makes the classifier head independent of input
-length, so variable-length sequences work without changing the architecture.
+Adam, cross-entropy, batch size 64, early stopping on validation loss.
 
 ## Files
 
